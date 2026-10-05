@@ -6,8 +6,6 @@
 
 
 
-
-
 class chip8
 {
 private:
@@ -58,7 +56,7 @@ public:
                 timerAccumulator -= 1.0 / 60.0;
                 std::cout << delay_timer << sound_timer << std::endl;
             }
-            
+
             // Fetch
             auto a = memory[pc];
             auto b = memory[pc + 1];
