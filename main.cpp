@@ -3,7 +3,7 @@
 #include <chrono>
 #include <cstring>
 #include <fstream>
-
+#include <random>
 
 
 class chip8
@@ -13,9 +13,10 @@ private:
 public:
     uint8_t memory[4096];
     uint8_t display[64][32] = {};
-    uint8_t pc;
+    uint16_t pc;
     uint16_t index;
     uint16_t stack[16];
+    uint8_t sp {0};
     uint8_t delay_timer;
     uint8_t sound_timer;
     uint8_t V[16];
@@ -75,16 +76,125 @@ public:
                 case 0x1000:
                     pc = (opcode & 0x0FFF);
                     break;
+                case 0x2000:
+                    stack[sp] = pc;
+                    sp++;
+                    pc = (opcode & 0x0FFF);
+                case 0x3000: {
+                    int x {opcode & 0x0F00};
+                    int kk {opcode & 0x00FF};
+                    if (V[x >> 8] == kk) {
+                        pc += 2;
+                    }
+                    break;
+                }
+                case 0x4000: {
+                    int x {opcode & 0x0F00};
+                    int kk {opcode & 0x00FF};
+                    if (V[x >> 8] != kk) {
+                        pc += 2;
+                    }
+                    break;
+                }
+                case 0x5000: {
+                    int x {opcode & 0x0F00};
+                    int y {opcode & 0x00F0};
+                    if (V[x >> 8] == V[y >> 8]) {
+                        pc += 2;
+                    }
+                    break;
+                }
                 case 0x6000:
                     V[(opcode & 0x0F00) >> 8] = opcode & 0x00FF;
                     break;
                 case 0x7000:
                     V[(opcode & 0x0F00) >> 8] += opcode & 0x00FF;
                     break;
+                case 0x8000: {
+                    int last = opcode & 0x000F;
+                    int x {opcode & 0x0F00};
+                    int y {opcode & 0x00F0};
+                    switch (last) {
+                        case 0: {
+                            V[x>>8] = V[y >> 8];
+                            break;
+                        }
+                        case 1:
+                            V[x>>8] = V[x >> 8] | V[y >> 8];
+                            break;
+                        case 2:
+                            V[x>>8] = V[x >> 8] & V[y >> 8];
+                            break;
+                        case 3:
+                            V[x>>8] = V[x >> 8] ^ V[y >> 8];
+                            break;
+                        case 4: {
+                            int sum = V[x >> 8] + V[y >> 8];
+                            V[x>>8] = sum & 0xFF;
+                            V[0xF] = (sum > 255) ? 1 : 0;
+                            break;
+                        }
+                        case 5: {
+                            V[0xF] = (V[x>>8] > V[y>>8]) ? 1 : 0;
+                            int sub = V[x >> 8] - V[y >> 8];
+                            V[x>>8] = sub & 0xFF;
+                            break;
+                        }
+                        case 6: {
+                            V[x>>8] = V[x>>8] >> 1;
+                            if (V[x>>8] & 1) {
+                                V[0xF] = 1;
+                            }else {
+                                V[0xF] = 0;
+                            }
+                            V[x>>8] /= 2;
+                            break;
+                        }
+                        case 7: {
+                            V[0xF] = (V[y>>8] > V[x>>8]) ? 1 : 0;
+                            int sub = V[y >> 8] - V[x >> 8];
+                            V[x>>8] = sub & 0xFF;
+                            break;
+                        }
+                        case 69: {
+                            V[x>>8] = V[x >> 8] << 1;
+                            if (V[x>>8] & 0x1000) {
+                                V[0xF] = 1;
+                            }else {
+                                V[0xF] = 0;
+                            }
+                            V[x>>8] *= 2;
+                            break;
+                        }
+                    }
+                    break;
+                }
+                case 0x9000: {
+                    int x {opcode & 0x0F00};
+                    int y {opcode & 0x00F0};
+                    if (V[x>>8] != V[y >> 8]) {
+                        pc += 2;
+                    }
+                    break;
+                }
                 case 0xA000:
                     index = (opcode & 0x0FFF);
                     break;
-
+                case 0xB000:
+                    pc = (opcode & 0x0FFF) + V[0];
+                    break;
+                case 0xC000: {
+                    int x {opcode & 0x0F00};
+                    int kk {opcode & 0x00FF};
+                    std::random_device rd;
+                    std::mt19937 g(rd());
+                    std::uniform_int_distribution<int> dist(0, 255);
+                    uint8_t r {static_cast<uint8_t>(dist(g))};
+                    V[x >> 8] = r & kk;
+                }
+                case 0xD000: {
+                    // LATER
+                }
 
             }
 
