@@ -5,6 +5,7 @@
 #include <fstream>
 #include <random>
 
+#include <raylib.h>
 
 class chip8
 {
@@ -67,7 +68,7 @@ public:
                 case 0x0000:
                     switch (opcode & 0x00FF) {
                         case 0x00E0:
-                            std::memset(memory, 0, 4096);
+                            std::memset(memory, 0, sizeof(display));
                             break;
                         case 0x00EE:
 
@@ -194,6 +195,47 @@ public:
                 }
                 case 0xD000: {
                     // LATER
+                }
+                case 0xE000: {
+                    if ((opcode & 0x000F) == 0x000E) {
+                        // SKP VX
+                    }
+                    if ((opcode & 0x000F) == 0x0001) {
+                        // SKNP VX
+                    }
+                }
+
+                case 0xF000: {
+                    int x = opcode & 0x0F00;
+                    switch (opcode & 0x00FF) {
+                        case 0x0007: {
+
+                        }
+                        case 0x000A: {
+
+                        }
+                        case 0x0015: {
+
+                        }
+                        case 0x0018: {
+
+                        }
+                        case 0x001E: {
+
+                        }
+                        case 0x0029: {
+
+                        }
+                        case 0x0033: {
+
+                        }
+                        case 0x0055: {
+
+                        }
+                        case 0x0065: {
+
+                        }
+                    }
                 }
 
             }
