@@ -4,6 +4,10 @@ A CHIP-8 interpreter written in C++17, with graphics, keyboard input, and sound 
 
 I built this as a learning project to understand how a CPU works: fetch, decode, execute, memory, registers, timers, and the display.
 
+![Space Invaders (David Winter)](preview/menu.png)
+![](preview/ingame.png)
+![Particle Demo (zeroZshadow)](preview/particles.png)
+
 ## Features
 
 - Full CHIP-8 instruction set
